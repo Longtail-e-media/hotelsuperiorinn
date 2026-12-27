@@ -1,10 +1,12 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/metadata";
+import { buildMetadata } from "@/lib/seo";
 import { getArticlePages, findArticleBySlug } from "@/lib/data";
 import { buildBreadcrumbSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";
 import BannerHeader from "@/components/ui/BannerHeader";
+import Faq from "@/components/ui/Faq";
+import { parseSchemaCode } from "@/lib/metadata";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     {
       title: article.metaTitle || article.title,
       description: article.metaDescription || undefined,
-      image: article.image || undefined,
+      image: article.shareImage || article.image || undefined,
     },
     `/${slug}`
   );
@@ -36,6 +38,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
   const article = await findArticleBySlug(slug);
   if (!article) notFound();
+  const ld = parseSchemaCode(article.schemaCode);
 
   return (
     <main id="main-content">
@@ -47,11 +50,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           ]),
         ]}
       />
+      {ld && <JsonLd schema={ld} />}
       <BannerHeader title={article.title} image={article.image} />
 
       <section className="py-16 lg:py-24">
         <div className="wrap cms" dangerouslySetInnerHTML={{ __html: article.content }} />
       </section>
+      <Faq items={article.faqs} />
     </main>
   );
 }

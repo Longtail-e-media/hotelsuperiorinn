@@ -29,6 +29,14 @@ export function imageList(raw: Raw): string[] {
   return [...fromImg, ...fromGallery].filter(Boolean);
 }
 
+/** CMS `faq_schema` ([{ q, a }]) as FAQ items; blanks dropped. */
+export function faqList(raw: unknown): { question: string; answer: string }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((f: { q?: unknown; a?: unknown }) => ({ question: stripHtml(str(f?.q)), answer: stripHtml(str(f?.a)) }))
+    .filter((f) => f.question && f.answer);
+}
+
 export function stripHtml(html: string): string {
   return html
     .replace(/<[^>]*>/g, " ")

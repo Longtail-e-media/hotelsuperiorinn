@@ -107,6 +107,13 @@ export interface BlogPost {
   excerpt: string;
   /** Rich-text HTML from the CMS — see Room.description. */
   content: string;
+  metaTitle: string;
+  metaDescription: string;
+  /** Facebook / WhatsApp / X share image (`fb_img`); falls back to `image`. */
+  shareImage: string;
+  /** The post's own FAQs and JSON-LD from the CMS. */
+  faqs: Faq[];
+  schemaCode: string;
 }
 
 /** A free-form CMS page (About Us, Experience, ...) from `article_all`, served at /<slug>. */
@@ -120,6 +127,11 @@ export interface Article {
   image: string;
   metaTitle: string;
   metaDescription: string;
+  /** Facebook / WhatsApp / X share image (`fb_img`); falls back to `image`. */
+  shareImage: string;
+  /** The page's own FAQs and JSON-LD from the CMS. */
+  faqs: Faq[];
+  schemaCode: string;
 }
 
 export interface Testimonial {

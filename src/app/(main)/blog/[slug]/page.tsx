@@ -1,10 +1,12 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/metadata";
+import { buildMetadata } from "@/lib/seo";
 import { getBlogs, findBlogBySlug } from "@/lib/data";
 import { buildBreadcrumbSchema, buildBlogPostingSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";
 import BlogDetail from "@/components/blog/BlogDetail";
+import Faq from "@/components/ui/Faq";
+import { parseSchemaCode } from "@/lib/metadata";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   if (!post) return buildMetadata("blog-post", {}, `/blog/${slug}`);
   return buildMetadata(
     "blog-post",
-    { title: post.title, description: post.excerpt, image: post.image },
+    { title: post.metaTitle || post.title, description: post.metaDescription || post.excerpt, image: post.shareImage || post.image },
     `/blog/${slug}`
   );
 }
@@ -33,6 +35,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const allPosts = await getBlogs();
   const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
+  const ld = parseSchemaCode(post.schemaCode);
 
   return (
     <main id="main-content">
@@ -46,7 +49,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           await buildBlogPostingSchema(post, `/blog/${slug}`),
         ]}
       />
+      {ld && <JsonLd schema={ld} />}
       <BlogDetail post={post} recentPosts={recentPosts} />
+      <Faq items={post.faqs} />
     </main>
   );
 }

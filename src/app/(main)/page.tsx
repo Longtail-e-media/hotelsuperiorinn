@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { buildMetadata } from "@/lib/metadata";
+import { buildMetadata } from "@/lib/seo";
 import { getSlideshow, getHighlights, getTestimonials, getHomeGallery } from "@/lib/data";
 
 import HeroSection from "@/components/home/HeroSection";
@@ -12,6 +12,8 @@ import Testimonials from "@/components/home/Testimonials";
 import NearbyAttractionsSection from "@/components/home/NearbyAttractionsSection";
 import LatestNews from "@/components/home/LatestNews";
 import HomeGallery from "@/components/home/HomeGallery";
+import PageSchemas from "@/components/seo/PageSchemas";
+import Faq from "@/components/ui/Faq";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata("home", {}, "/");
@@ -29,6 +31,7 @@ export default async function Home() {
 
   return (
     <main id="main-content">
+      <PageSchemas slug="home" />
       <div className="relative">
         <HeroSection slideshow={slideshow} />
         <BookingBar />
@@ -41,6 +44,7 @@ export default async function Home() {
       <NearbyAttractionsSection />
       <LatestNews />
       <HomeGallery images={gallery} />
+      <Faq />
     </main>
   );
 }

@@ -4,7 +4,7 @@ import Footer from "@/components/ui/Footer";
 import ScrollTop from "@/components/ui/ScrollTop";
 import MobileCta from "@/components/ui/MobileCta";
 
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-cormorant", display: "swap" });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-cormorant", display: "swap" });
 const openSans = Open_Sans({ subsets: ["latin"], variable: "--font-opensans", display: "swap" });
 
 // Header, footer and fonts shared by every public page (the (main) group and the 404). The /under-construction

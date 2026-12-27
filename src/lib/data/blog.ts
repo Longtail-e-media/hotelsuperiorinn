@@ -1,7 +1,7 @@
 // CMS endpoint: `blog` - blog posts.
 import { fetchAPI } from "@/lib/api";
 import { BlogPost } from "@/types/content";
-import { Raw, str, excerpt } from "./helpers";
+import { Raw, str, excerpt, faqList } from "./helpers";
 
 function mapBlogPost(raw: Raw): BlogPost {
   const content = str(raw.content);
@@ -13,6 +13,11 @@ function mapBlogPost(raw: Raw): BlogPost {
     author: str(raw.author),
     excerpt: excerpt(content),
     content,
+    metaTitle: str(raw.meta_title),
+    metaDescription: str(raw.meta_description),
+    shareImage: str(raw.fb_img),
+    faqs: faqList(raw.faq_schema),
+    schemaCode: str(raw.schema_code),
   };
 }
 

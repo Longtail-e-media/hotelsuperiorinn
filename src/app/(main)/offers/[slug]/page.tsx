@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/metadata";
+import { buildMetadata } from "@/lib/seo";
 import { getOffers, findOfferBySlug } from "@/lib/data";
 import { buildBreadcrumbSchema, buildOfferSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";

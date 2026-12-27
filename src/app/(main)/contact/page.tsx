@@ -1,10 +1,12 @@
 import { Metadata } from "next";
-import { buildMetadata } from "@/lib/metadata";
+import { buildMetadata } from "@/lib/seo";
 import BannerHeader from "@/components/ui/BannerHeader";
 import ContactInfo from "@/components/contact/ContactInfo";
 import ContactForm from "@/components/contact/ContactForm";
 import SectionHeading from "@/components/ui/SectionHeading";
 import MapEmbed from "@/components/contact/MapEmbed";
+import PageSchemas from "@/components/seo/PageSchemas";
+import PageFaq from "@/components/seo/PageFaq";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata("contact", { title: "Contact Us" }, "/contact");
@@ -13,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ContactPage() {
   return (
     <main id="main-content">
+      <PageSchemas slug="contact" />
       <BannerHeader title="Contact us" />
       <section className="py-20 lg:py-28">
         <div className="wrap">
@@ -30,6 +33,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      <PageFaq slug="contact" />
     </main>
   );
 }

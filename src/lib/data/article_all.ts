@@ -2,7 +2,7 @@
 // that need an article (nearby.ts) go through getArticles() so this endpoint is fetched from one place.
 import { fetchAPI } from "@/lib/api";
 import { Article, HomeAbout } from "@/types/content";
-import { Raw, str, imageUrl, stripHtml, paragraphs } from "./helpers";
+import { Raw, str, imageUrl, stripHtml, paragraphs, faqList } from "./helpers";
 
 export async function getArticles(): Promise<Raw[]> {
   const data = await fetchAPI<Raw[]>("article_all");
@@ -23,6 +23,9 @@ export async function getArticlePages(): Promise<Article[]> {
       image: (Array.isArray(a.gallery_images) ? imageUrl(a.gallery_images[0]) : "") || str(a.fb_img),
       metaTitle: str(a.meta_title),
       metaDescription: str(a.meta_description),
+      shareImage: str(a.fb_img),
+      faqs: faqList(a.faq_schema),
+      schemaCode: str(a.schema_code),
     }));
 }
 
