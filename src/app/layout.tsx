@@ -4,15 +4,15 @@ import { site, SITE_URL } from "@/config/site";
 import JsonLd from "@/components/seo/JsonLd";
 import { buildOrganizationSchema } from "@/lib/schema";
 import { getSiteInfo } from "@/lib/data";
-import { firstText, getHomeMeta, getShareImages } from "@/lib/metadata";
+import { firstText, getHomeMeta, getShareImages, getRobots } from "@/lib/metadata";
 import SiteScripts from "@/components/seo/SiteScripts";
 import Analytics from "@/components/Analytics";
 
 // Site name and favicon come from the CMS (`siteregulars`).
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ name, favicon }, home, share] = await Promise.all([getSiteInfo(), getHomeMeta(), getShareImages()]);
-  const title = firstText(home.meta_title) ?? `${name} | ${site.tagline}`;
-  const description = firstText(home.meta_description) ?? site.description;
+  const [{ name, description: brief, favicon }, home, share, robots] = await Promise.all([getSiteInfo(), getHomeMeta(), getShareImages(), getRobots()]);
+  const title = firstText(home.meta_title) ?? name;
+  const description = firstText(home.meta_description) ?? brief;
   const fb = firstText(share.fb_img);
   const x = firstText(share.x_img, share.fb_img);
   return {
@@ -22,13 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${name}`,
     },
     description,
-    keywords: firstText(home.meta_keywords) ?? site.keywords,
+    keywords: firstText(home.meta_keywords),
     ...(favicon && { icons: { icon: favicon } }),
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true },
-    },
+    robots: { ...robots, googleBot: robots }, // the CMS switch: metadata -> scripts.robots
     openGraph: {
       title,
       description,

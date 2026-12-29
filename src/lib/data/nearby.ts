@@ -2,7 +2,7 @@
 // "experience" article from `article_all` (see article_all.ts), which describes the same places.
 import { fetchAPI } from "@/lib/api";
 import { NearbyAttraction } from "@/types/content";
-import { Raw, str, imageUrl, stripHtml, excerpt } from "./helpers";
+import { Raw, str, imageUrl, stripHtml } from "./helpers";
 import { getArticles } from "./article_all";
 
 /** Attractions out of the CMS "experience" article (one <h5> + <p> + <img> per place, in the same order). */
@@ -15,7 +15,7 @@ function attractionsFromArticle(html: string): NearbyAttraction[] {
     title: stripHtml(h[1]),
     image: imgs[i],
     distance: "", // the CMS article has no distances
-    description: excerpt(h[2], 110),
+    description: stripHtml(h[2]),
   }));
 }
 

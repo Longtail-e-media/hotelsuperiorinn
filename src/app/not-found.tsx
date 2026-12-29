@@ -1,21 +1,19 @@
-import Link from "next/link";
+import { Metadata } from "next";
 import SiteShell from "@/components/layout/SiteShell";
-import BannerHeader from "@/components/ui/BannerHeader";
+import NotFoundClient from "@/components/ui/NotFoundClient";
+
+export const metadata: Metadata = {
+  title: "404 - Page Not Found",
+  description: "The page you are looking for does not exist.",
+  robots: { index: false, follow: true },
+};
 
 // Sits outside the (main) route group, so it renders the shell itself.
 export default function NotFound() {
   return (
     <SiteShell>
       <main id="main-content">
-        <BannerHeader title="Page Not Found" />
-        <section className="py-24 text-center">
-          <div className="wrap">
-            <p className="mb-8">The page you&apos;re looking for doesn&apos;t exist or may have moved.</p>
-            <Link href="/" className="hs-btn">
-              Back to Home
-            </Link>
-          </div>
-        </section>
+        <NotFoundClient />
       </main>
     </SiteShell>
   );

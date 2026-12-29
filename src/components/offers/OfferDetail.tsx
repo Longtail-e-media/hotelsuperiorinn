@@ -3,7 +3,9 @@ import { Offer } from "@/types/content";
 import { OfferCard, OfferDates } from "./OffersList";
 import BannerHeader from "@/components/ui/BannerHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
+import OfferEnquiryForm from "@/components/offers/OfferEnquiryForm";
 import { getSiteInfo } from "@/lib/data";
+import { business } from "@/config/site";
 
 // Offer page: description on the left, a sticky enquiry card on the right, other offers below.
 export default async function OfferDetail({ offer, otherOffers }: { offer: Offer; otherOffers: Offer[] }) {
@@ -29,13 +31,14 @@ export default async function OfferDetail({ offer, otherOffers }: { offer: Offer
                 <p>
                   <OfferDates offer={offer} />
                 </p>
+                <OfferEnquiryForm title={offer.title.replace(/<[^>]+>/g, "")} rate={offer.price} currency={business.currency} />
                 <a
                   href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`I'd like to enquire about: ${offer.title}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hs-btn w-full"
+                  className="hs-btn hs-btn-ghost w-full"
                 >
-                  <i className="fa-brands fa-whatsapp" aria-hidden="true" /> Enquire Now
+                  <i className="fa-brands fa-whatsapp" aria-hidden="true" /> Or chat on WhatsApp
                 </a>
               </div>
             </aside>

@@ -16,7 +16,7 @@ export default function ContactPage() {
   return (
     <main id="main-content">
       <PageSchemas slug="contact" />
-      <BannerHeader title="Contact us" />
+      <BannerHeader slug="contact" title="Contact us" />
       <section className="py-20 lg:py-28">
         <div className="wrap">
           <SectionHeading sub="Contact" title="We'd love to hear from you" className="mb-12" />

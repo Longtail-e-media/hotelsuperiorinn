@@ -1,7 +1,9 @@
-// CMS endpoint: `subpackage` - the hotel's ROOMS (the CMS calls room types "sub packages").
+// CMS endpoints `package` + `subpackage`. A `package` is a section of the site (Rooms, Events, Restaurant ...);
+// its entries live in `subpackage`, one group per package (`parent_id` = the package's `id`). The CMS calls room
+// types "sub packages", and events and dishes work the same way, so rooms and events share this code.
 import { fetchAPI } from "@/lib/api";
 import { Room } from "@/types/content";
-import { Raw, str, num, imageList, excerpt, groupItems } from "./helpers";
+import { Raw, str, num, imageList, excerpt } from "./helpers";
 
 function flattenAmenities(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -11,43 +13,48 @@ function flattenAmenities(raw: unknown): string[] {
   });
 }
 
-/** Rough capacity/beds guess from the real room-type naming convention
- *  (Twin/Triple/Family) — the CMS's subpackage model doesn't expose
- *  explicit capacity/beds fields for rooms. */
-function guessOccupancy(title: string): { capacity: number; beds: number } {
-  const t = title.toLowerCase();
-  if (t.includes("family")) return { capacity: 4, beds: 2 };
-  if (t.includes("triple")) return { capacity: 3, beds: 3 };
-  if (t.includes("twin")) return { capacity: 2, beds: 2 };
-  return { capacity: 2, beds: 1 };
-}
+// Event-hall layouts: how many people fit when the room is set up this way (empty for rooms).
+const SEATING: [field: string, label: string][] = [
+  ["cover", "Cover"],
+  ["theater", "Theatre"],
+  ["class_room_style", "Classroom"],
+  ["u_shape", "U-shape"],
+  ["round_table", "Round table"],
+];
 
 function mapRoom(raw: Raw): Room {
   const title = str(raw.title).replace(/\s+/g, " ").trim();
-  const { capacity, beds } = guessOccupancy(title);
   return {
     slug: str(raw.slug),
     title,
     images: imageList(raw),
     price: num(raw.price),
-    size: raw.size ? str(raw.size) : "",
-    capacity: num(raw.occupancy) || capacity,
-    beds,
+    size: str(raw.room_Size ?? raw.size).trim(),
+    capacity: num(raw.occupancy),
     summary: excerpt(str(raw.description)),
     description: str(raw.description),
     amenities: flattenAmenities(raw.amenities),
+    seating: SEATING.map(([field, label]) => ({ label, value: str(raw[field]).trim() })).filter((x) => x.value),
   };
 }
 
-export async function getRooms(): Promise<Room[]> {
-  const items = groupItems(await fetchAPI<Raw[]>("subpackage"));
-  // The CMS's single subpackage group currently mixes a "restaurant" entry
-  // in with the actual guest rooms — exclude it here rather than showing
-  // it as a bookable room.
-  return items.filter((item) => str(item.slug) !== "restaurant").map(mapRoom);
+/** A package section: its id, title and intro text. `undefined` when the CMS has no package with that slug. */
+export async function getPackageInfo(slug: string): Promise<{ id: string; title: string; description: string } | undefined> {
+  const groups = (await fetchAPI<Raw[]>("package")) ?? [];
+  const pkg = groups.find((g) => str(g.slug) === slug);
+  return pkg ? { id: str(pkg.id), title: str(pkg.title).trim(), description: str(pkg.description).trim() } : undefined;
 }
 
-export async function findRoomBySlug(slug: string): Promise<Room | undefined> {
-  const rooms = await getRooms();
-  return rooms.find((room) => room.slug === slug);
+/** The entries of one package section ("rooms", "events", "restaurant"), found through `subpackage.parent_id`. */
+export async function getPackageItems(slug: string): Promise<Room[]> {
+  const [pkg, groups] = await Promise.all([getPackageInfo(slug), fetchAPI<Raw[]>("subpackage")]);
+  const group = pkg && (groups ?? []).find((g) => str(g.parent_id) === pkg.id);
+  return (Array.isArray(group?.items) ? (group.items as Raw[]) : []).map(mapRoom);
 }
+
+export async function findPackageItem(slug: string, itemSlug: string): Promise<Room | undefined> {
+  return (await getPackageItems(slug)).find((item) => item.slug === itemSlug);
+}
+
+export const getRooms = () => getPackageItems("rooms");
+export const findRoomBySlug = (slug: string) => findPackageItem("rooms", slug);

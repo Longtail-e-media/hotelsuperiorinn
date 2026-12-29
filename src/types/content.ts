@@ -19,10 +19,14 @@ export interface SiteInfo {
   name: string;
   /** Name without a leading "Hotel", used in the wordmark and short sentences. */
   shortName: string;
+  /** Short site description (`brief`); empty when the CMS has none. */
+  description: string;
   /** Browser-tab icon URL; empty when the CMS has none. */
   favicon: string;
   /** Header logo image URL (`logo_upload`); empty when the CMS has none, and the text wordmark is used. */
   logo: string;
+  /** Fallback photo (`default`) for banners and share images when a page has none of its own. */
+  defaultImage: string;
   contact: {
     /** First listed number - the one shown on its own. */
     phone: string;
@@ -32,15 +36,14 @@ export interface SiteInfo {
     email: string;
   };
   address: {
+    /** The CMS address without its trailing country, e.g. "Kumari Marg, Jyatha-27, Thamel Kathmandu". */
     line1: string;
-    city: string;
-    region: string;
-    postalCode: string;
-    /** ISO 3166-1 alpha-2. */
+    /** Trailing country of the CMS address ("Nepal"); empty when there is none. */
     country: string;
     mapEmbedUrl: string;
-    geo: { latitude: number; longitude: number } | null;
   };
+  /** `booking_code` link from the CMS, used as is; "" when the CMS has none. */
+  booking: string;
 }
 
 /** A social profile or OTA listing from the CMS `social` endpoint. Only entries with a real URL are kept. */
@@ -67,13 +70,14 @@ export interface Room {
   price: number;
   size: string;
   capacity: number;
-  beds: number;
   summary: string;
   /** Rich-text HTML from the CMS — render with dangerouslySetInnerHTML in a
    *  `.cms-content` wrapper, not as plain paragraphs (it may contain
    *  headings/lists, e.g. check-in/out policy). */
   description: string;
   amenities: string[];
+  /** Event-hall capacity per set-up ("Theatre" 120 ...); empty for rooms. */
+  seating: { label: string; value: string }[];
 }
 
 export interface Facility {
@@ -156,6 +160,9 @@ export interface NearbyAttraction {
 
 export interface GalleryImage {
   src: string;
+  /** CMS gallery group ("Home Page", "Inner Page"). */
+  group: string;
+  /** The photo's own category (Rooms, Restaurant, ...), used for the filter pills. */
   category: string;
   title: string;
 }

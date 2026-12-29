@@ -7,6 +7,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import BannerHeader from "@/components/ui/BannerHeader";
 import Faq from "@/components/ui/Faq";
 import { parseSchemaCode } from "@/lib/metadata";
+import PageSchemas from "@/components/seo/PageSchemas";
+import PageFaq from "@/components/seo/PageFaq";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -51,12 +53,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         ]}
       />
       {ld && <JsonLd schema={ld} />}
-      <BannerHeader title={article.title} image={article.image} />
+      <PageSchemas slug={slug} />
+      <BannerHeader slug={slug} title={article.title} image={article.image} />
 
       <section className="py-16 lg:py-24">
         <div className="wrap cms" dangerouslySetInnerHTML={{ __html: article.content }} />
       </section>
-      <Faq items={article.faqs} />
+      {article.faqs.length > 0 ? <Faq items={article.faqs} /> : <PageFaq slug={slug} />}
     </main>
   );
 }

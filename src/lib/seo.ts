@@ -11,7 +11,7 @@ const slugOf = (s?: string) => s?.trim().replace(/^\/+/, "");
  *   2. `home_meta` from the `metadata` API: the homepage's meta and the site default
  *   3. the text passed in, used when the CMS is unreachable or empty
  * Share image (Facebook, WhatsApp, X): `image` (e.g. an article's `fb_img`) -> the entry's `fb_upload` -> the site-wide
- * `siteregulars` image.
+ * `siteregulars` image (its `fb_img`, else its `default` photo).
  * With `own` (rooms, offers, posts, CMS articles) the passed text is the page's own content, so it comes before the default.
  * With `absolute` the passed title is used as written (the home page), otherwise the layout's "%s | name" template applies.
  */
@@ -25,7 +25,7 @@ export async function pageMeta({
   absolute = false,
 }: {
   title: string;
-  description: string;
+  description?: string;
   path: string;
   image?: string;
   cmsKey?: string;
@@ -73,10 +73,10 @@ export async function buildMetadata(
   overrides: { title?: string; description?: string; image?: string } = {},
   path = "/"
 ): Promise<Metadata> {
-  const { name } = await getSiteInfo();
+  const { name, description } = await getSiteInfo();
   return pageMeta({
-    title: overrides.title ?? `${name} | ${site.tagline}`,
-    description: overrides.description ?? site.description,
+    title: overrides.title ?? name,
+    description: overrides.description ?? description,
     path,
     image: overrides.image,
     cmsKey: key,

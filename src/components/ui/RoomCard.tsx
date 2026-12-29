@@ -31,12 +31,6 @@ export default function RoomCard({ room }: { room: Room }) {
               {room.size}
             </span>
           )}
-          {room.beds > 0 && (
-            <span>
-              <i className="fa-thin fa-bed-front mr-1.5 text-brass" aria-hidden="true" />
-              {room.beds} {room.beds === 1 ? "bed" : "beds"}
-            </span>
-          )}
           {room.capacity > 0 && (
             <span>
               <i className="fa-thin fa-user mr-1.5 text-brass" aria-hidden="true" />

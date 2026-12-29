@@ -11,7 +11,7 @@ import { getArticlePages } from "./article_all";
 // Pages this site has: the fixed routes below plus one per `article_all` article (/<slug>). A CMS menu
 // entry for anything else (e.g. "Restaurant") is dropped rather than linking to a 404.
 // CMS slugs that differ from ours are aliased.
-const ROUTES = ["rooms", "facilities", "offers", "gallery", "blog", "contact"];
+const ROUTES = ["rooms", "events", "restaurant", "facilities", "offers", "gallery", "blog", "contact"];
 const ROUTE_ALIAS: Record<string, string> = { about: "about-us", amenities: "facilities", blogs: "blog" };
 
 /** CMS `link` ("//rooms", "/amenities", "//") -> an internal path of this site, an external URL

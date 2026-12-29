@@ -3,7 +3,7 @@ import { getSiteInfo } from "@/lib/data";
 export default async function MapEmbed() {
   const { name, address } = await getSiteInfo();
   if (!address.mapEmbedUrl) return null;
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address.line1} ${address.city}`)}`;
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address.line1}`)}`;
   return (
     <div className="relative overflow-hidden rounded-3xl shadow-card">
       <iframe

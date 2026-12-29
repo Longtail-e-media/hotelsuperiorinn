@@ -7,14 +7,14 @@
 //   endpoint (…/api/v1/<name>)  file             exports
 //   --------------------------  ---------------  ---------------------------------------------
 //   slideshow                   slideshow.ts     getSlideshow
-//   subpackage  (rooms)         subpackage.ts    getRooms, findRoomBySlug
+//   package + subpackage      subpackage.ts    getRooms, findRoomBySlug, getPackageItems, getPackageInfo
 //   services                    services.ts      getFacilities, findFacilityBySlug, getAmenities, getHighlights
 //   offers                      offers.ts        getOffers, findOfferBySlug
 //   blog                        blog.ts          getBlogs, findBlogBySlug
 //   testimonial                 testimonial.ts   getTestimonials
 //   nearby                      nearby.ts        getNearbyAttractions
 //   article_all                 article_all.ts   getArticles, getHomeAbout, getArticlePages, findArticleBySlug (-> /[slug])
-//   gallery                     gallery.ts       getGalleryImages, getHomeGallery
+//   gallery                     gallery.ts       getGalleryImages, getHomeGallery, getInnerGallery
 //   faq                         faq.ts           getFaqs
 //   siteregulars                siteregulars.ts  getSiteInfo     (name, favicon, contact, address)
 //   menu                        menu.ts          getMenus        (header / footer / phone bar / drawer)

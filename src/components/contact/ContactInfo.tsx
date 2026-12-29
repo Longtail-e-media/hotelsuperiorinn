@@ -30,8 +30,6 @@ export default async function ContactInfo() {
       <ul className="relative mt-9 space-y-7">
         <Row icon="fa-regular fa-location-dot" title="Address">
           {address.line1}
-          <br />
-          {address.city}
         </Row>
         {contact.phones.length > 0 && (
           <Row icon="fa-regular fa-phone" title="Phone">

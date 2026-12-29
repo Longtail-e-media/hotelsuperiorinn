@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { links } from "@/config/site";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; // local time
@@ -69,8 +68,8 @@ function Month({
 }
 
 // Booking bar with a custom two-month range calendar instead of native date inputs.
-// Form: GET to the booking engine in a new tab with hotel_code, hotel_check_in, hotel_check_out.
-export default function BookingBar() {
+// Submit opens the CMS `booking_code` link in a new tab with hotel_check_in / hotel_check_out added.
+export default function BookingBar({ booking }: { booking: string }) {
   // The visitor's "today" (the server's can differ): "" while rendering on the server, real date in the browser.
   const today = useSyncExternalStore(
     () => () => {},
@@ -118,6 +117,15 @@ export default function BookingBar() {
     setHover("");
   };
 
+  // Open the CMS booking link with the chosen dates added.
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = new URL(booking);
+    url.searchParams.set("hotel_check_in", checkIn);
+    url.searchParams.set("hotel_check_out", checkOut);
+    window.open(url, "_blank");
+  };
+
   const base = checkIn ? parse(checkIn) : new Date();
   const firstOf = (n: number) => new Date(base.getFullYear(), base.getMonth() + offset + n, 1);
   const canGoBack = !today || firstOf(0) > new Date(parse(today).getFullYear(), parse(today).getMonth(), 1);
@@ -127,10 +135,7 @@ export default function BookingBar() {
   return (
     <div id="booking" className="relative z-20 -mt-14 scroll-mt-24 px-4 pb-7 lg:absolute lg:inset-x-0 lg:bottom-9 lg:mt-0 lg:pb-0">
       <div ref={wrap} className="relative mx-auto w-full max-w-[980px] rounded-[20px] bg-white p-3 shadow-[0_34px_70px_-22px_rgb(0_0_0/0.5)]">
-        <form action={links.bookingEngine} method="GET" target="_blank" className="flex flex-wrap gap-2 md:flex-nowrap md:gap-3">
-          <input type="hidden" name="hotel_code" value={links.hotelCode} />
-          <input type="hidden" name="hotel_check_in" value={checkIn} />
-          <input type="hidden" name="hotel_check_out" value={checkOut} />
+        <form onSubmit={submit} className="flex flex-wrap gap-2 md:flex-nowrap md:gap-3">
           {(["in", "out"] as const).map((which) => (
             <button
               key={which}

@@ -2,6 +2,7 @@
 import { fetchAPI } from "@/lib/api";
 import { SlideItem } from "@/types/content";
 import { Raw, str } from "./helpers";
+import { getSiteInfo } from "./siteregulars";
 
 export async function getSlideshow(): Promise<SlideItem[]> {
   const groups = await fetchAPI<Raw[]>("slideshow");
@@ -19,7 +20,7 @@ export async function getSlideshow(): Promise<SlideItem[]> {
   });
 }
 
-/** First hero photo - the page banners use it, since the CMS has no per-page banner image. */
+/** The banner photo of a page that has none of its own: the site's default image (`siteregulars`). */
 export async function getBannerImage(): Promise<string> {
-  return (await getSlideshow()).find((s) => s.type === "image" && s.src)?.src ?? "";
+  return (await getSiteInfo()).defaultImage;
 }

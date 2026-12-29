@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type ReCAPTCHA from "react-google-recaptcha";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import Recaptcha from "@/components/ui/Recaptcha";
+import { FORMS_URL } from "@/config/site";
 
 const schema = z.object({
   name: z.string().min(2, "Please enter your name"),
@@ -14,6 +17,7 @@ const schema = z.object({
       /^\d{7,}$/,
       "Please enter a valid phone number (digits only, at least 7)",
     ),
+  address: z.string().min(3, "Please enter your address"),
   message: z.string().min(5, "Please enter a short message"),
 });
 
@@ -25,21 +29,40 @@ const input =
 // Contact enquiry form (zod schema + react-hook-form).
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const captcha = useRef<ReCAPTCHA>(null);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  // No CMS/enquiry backend yet - this simulates a submit. Wire it to a real endpoint once one exists.
-  const onSubmit = async () => {
-    await new Promise((r) => setTimeout(r, 500));
-    setSent(true);
+  // The CMS handler checks the reCAPTCHA token itself and sends the mail.
+  const onSubmit = async (values: FormValues) => {
+    if (!token) return setError("Please complete the reCAPTCHA.");
+    setError("");
+    try {
+      const res = await fetch(`${FORMS_URL}/enquery_mail_contact.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, "g-recaptcha-response": token }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setSent(true);
+      reset();
+    } catch {
+      setError("Something went wrong. Please try again later.");
+    } finally {
+      captcha.current?.reset(); // a token only works once
+      setToken(null);
+    }
   };
 
   const cls = (name: keyof FormValues) =>
     `${input} ${errors[name] ? "border-red-500" : "border-sand-soft"}`;
-  const error = (name: keyof FormValues) =>
+  const fieldError = (name: keyof FormValues) =>
     errors[name] && (
       <span className="mt-1 block text-[13px] text-red-600">
         {errors[name]?.message}
@@ -68,7 +91,7 @@ export default function ContactForm() {
               className={cls("name")}
               {...register("name")}
             />
-            {error("name")}
+            {fieldError("name")}
           </div>
           <div>
             <input
@@ -78,7 +101,7 @@ export default function ContactForm() {
               className={cls("email")}
               {...register("email")}
             />
-            {error("email")}
+            {fieldError("email")}
           </div>
         </div>
         <div>
@@ -93,7 +116,17 @@ export default function ContactForm() {
                 (e.target.value = e.target.value.replace(/[^0-9]/g, "")),
             })}
           />
-          {error("phone")}
+          {fieldError("phone")}
+        </div>
+        <div>
+          <input
+            type="text"
+            placeholder="Address *"
+            aria-label="Address"
+            className={cls("address")}
+            {...register("address")}
+          />
+          {fieldError("address")}
         </div>
         <div>
           <textarea
@@ -103,8 +136,14 @@ export default function ContactForm() {
             className={cls("message")}
             {...register("message")}
           />
-          {error("message")}
+          {fieldError("message")}
         </div>
+        <Recaptcha ref={captcha} onChange={setToken} />
+        {error && (
+          <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
         <button
           type="submit"
           disabled={isSubmitting}

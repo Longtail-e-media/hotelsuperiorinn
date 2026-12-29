@@ -1,8 +1,11 @@
 import { MetadataRoute } from "next";
-import { getRooms, getFacilities, getOffers, getBlogs, getArticlePages } from "@/lib/data";
+import { getRooms, getPackageItems, getFacilities, getOffers, getBlogs, getArticlePages } from "@/lib/data";
 import { SITE_URL } from "@/config/site";
+import { getRobots } from "@/lib/metadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!(await getRobots()).index) return []; // indexing is switched off in the CMS
+
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: new Date(), changeFrequency: "monthly", priority: 1.0 },
     { url: `${SITE_URL}/rooms`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
@@ -13,8 +16,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/gallery`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  const [rooms, facilities, offers, posts, articles] = await Promise.all([
+  const [rooms, events, dining, facilities, offers, posts, articles] = await Promise.all([
     getRooms(),
+    getPackageItems("events"),
+    getPackageItems("restaurant"),
     getFacilities(),
     getOffers(),
     getBlogs(),
@@ -34,6 +39,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     priority: 0.8,
   }));
+
+  // Events and restaurant are listed once the CMS has entries for them.
+  const sectionEntries: MetadataRoute.Sitemap = [
+    ["events", events],
+    ["restaurant", dining],
+  ].flatMap(([slug, items]) =>
+    (items as typeof rooms).length === 0
+      ? []
+      : [...((items as typeof rooms).length > 1 ? [slug as string] : []), ...(items as typeof rooms).map((i) => `${slug}/${i.slug}`)].map((path) => ({ // a lone entry's list page just redirects to it
+          url: `${SITE_URL}/${path}`,
+          lastModified: new Date(),
+          changeFrequency: "monthly" as const,
+          priority: 0.7,
+        }))
+  );
 
   const facilityEntries: MetadataRoute.Sitemap = facilities.map((facility) => ({
     url: `${SITE_URL}/facilities/${facility.slug}`,
@@ -56,5 +76,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...articleEntries, ...roomEntries, ...facilityEntries, ...offerEntries, ...blogEntries];
+  return [...staticPages, ...articleEntries, ...roomEntries, ...sectionEntries, ...facilityEntries, ...offerEntries, ...blogEntries];
 }

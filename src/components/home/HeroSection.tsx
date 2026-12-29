@@ -10,9 +10,9 @@ function Caption({ slide }: { slide: SlideItem }) {
         <p className="mb-5 animate-rise text-[13px] font-semibold uppercase tracking-[0.34em] text-brass [animation-delay:150ms]">{slide.subtitle}</p>
       )}
       {slide.title && (
-        <h1 className="animate-rise font-heading text-[clamp(40px,6.4vw,88px)] font-medium uppercase leading-[1.04] tracking-[0.02em] text-white [animation-delay:350ms] [text-shadow:0_6px_40px_rgb(0_0_0/0.45)]">
+        <p className="animate-rise font-heading text-[clamp(20px,6.4vw,60px)] font-medium uppercase leading-[1.04] tracking-[0.02em] text-white [animation-delay:350ms] [text-shadow:0_6px_40px_rgb(0_0_0/0.45)]">
           {slide.title}
-        </h1>
+        </p>
       )}
     </div>
   );

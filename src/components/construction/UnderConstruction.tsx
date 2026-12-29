@@ -1,6 +1,7 @@
-import { site } from "@/config/site";
+import { getSiteInfo } from "@/lib/data";
 
-export default function UnderConstruction() {
+export default async function UnderConstruction() {
+  const { shortName } = await getSiteInfo();
   return (
     <div className="relative min-h-screen overflow-hidden bg-brand-dark text-brand-cream font-sans">
       {/* Ambient light blobs */}
@@ -25,7 +26,7 @@ export default function UnderConstruction() {
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-8 py-16 text-center">
         <div className="mb-14 animate-fade-in-up delay-100">
           <span className="font-display text-xl tracking-[0.3em] uppercase text-gold-light">
-            {site.shortName}
+            {shortName}
           </span>
         </div>
 

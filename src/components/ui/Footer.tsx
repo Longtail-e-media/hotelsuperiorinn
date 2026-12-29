@@ -1,17 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { site } from "@/config/site";
 import { getMenus, getSiteInfo, getSocial } from "@/lib/data";
 
 const telHref = (n: string) => `tel:${n.replace(/[^\d+]/g, "")}`;
 
 // Site footer plus the floating WhatsApp button (desktop; phones have the bottom bar instead).
 export default async function Footer() {
-  const [{ name, logo, contact, address }, { social, ota }, menus] = await Promise.all([getSiteInfo(), getSocial(), getMenus()]);
+  const [{ name, logo, description, booking, contact, address }, { social, ota }, menus] = await Promise.all([getSiteInfo(), getSocial(), getMenus()]);
   const heading = "mb-6 font-heading text-2xl font-semibold text-white after:mt-3 after:block after:h-0.5 after:w-10 after:bg-brass";
   const linkCls = "transition-colors hover:text-brass";
   const icon = "mt-1.5 w-5 shrink-0 text-center text-brass";
-  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address.line1} ${address.city}`)}`;
+  const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${address.line1}`)}`;
 
   return (
     <>
@@ -25,7 +24,7 @@ export default async function Footer() {
               <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brass">Plan your stay</p>
               <p className="mt-2 font-heading text-3xl font-medium text-white md:text-4xl">Book direct for the best rate</p>
             </div>
-            <Link href="/#booking" className="hs-btn !border-brass !bg-brass hover:!border-white hover:!bg-white hover:!text-charcoal">
+            <Link href={booking} className="hs-btn !border-brass !bg-brass hover:!border-white hover:!bg-white hover:!text-charcoal">
               Check availability <i className="fa-regular fa-arrow-right" aria-hidden="true" />
             </Link>
           </div>
@@ -38,7 +37,7 @@ export default async function Footer() {
             ) : (
               <h3 className="font-heading text-2xl font-semibold text-white">{name}</h3>
             )}
-            <p className="mt-5 max-w-sm">{site.description}</p>
+            {description && <p className="mt-5 max-w-sm">{description}</p>}
             {social.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2.5">
                 {social.map((s) => (
@@ -81,8 +80,6 @@ export default async function Footer() {
                 <i className={`fa-solid fa-location-dot ${icon}`} aria-hidden="true" />
                 <a href={mapHref} target="_blank" rel="noopener noreferrer" className={linkCls}>
                   {address.line1}
-                  <br />
-                  {address.city}
                 </a>
               </li>
               {contact.phones.length > 0 && (
@@ -149,15 +146,17 @@ export default async function Footer() {
         </div>
       </footer>
 
-      <a
-        href={`https://wa.me/${contact.whatsapp}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp"
-        className="fixed bottom-5 right-5 z-40 grid size-[52px] place-items-center rounded-full bg-[#25d366] shadow-lg transition hover:scale-110 max-lg:hidden"
-      >
-        <img src="/img/icon/whatsapp.png" alt="" className="size-8" />
-      </a>
+      {contact.whatsapp && (
+        <a
+          href={`https://wa.me/${contact.whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp"
+          className="fixed bottom-5 right-5 z-40 grid size-[52px] place-items-center rounded-full bg-[#25d366] shadow-lg transition hover:scale-110 max-lg:hidden"
+        >
+          <img src="/img/icon/whatsapp.png" alt="" className="size-8" />
+        </a>
+      )}
     </>
   );
 }

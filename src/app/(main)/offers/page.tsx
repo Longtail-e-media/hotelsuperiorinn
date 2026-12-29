@@ -16,7 +16,7 @@ export default async function OffersPage() {
   return (
     <main id="main-content">
       <PageSchemas slug="offers" />
-      <BannerHeader title="Special Offers" subtitle="Exclusive Deals Crafted for You" />
+      <BannerHeader slug="offers" title="Special Offers" subtitle="Exclusive Deals Crafted for You" />
       <OffersList offers={offers} />
       <PageFaq slug="offers" />
     </main>

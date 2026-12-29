@@ -9,32 +9,22 @@ import { Room, Facility, Offer, BlogPost } from "@/types/content";
  */
 
 export async function buildOrganizationSchema() {
-  const [{ name, contact, address }, { social }] = await Promise.all([getSiteInfo(), getSocial()]);
+  const [{ name, description, contact, address }, { social }] = await Promise.all([getSiteInfo(), getSocial()]);
   return {
     "@context": "https://schema.org",
     "@type": site.schemaType,
     "@id": `${SITE_URL}/#organization`,
     name,
     url: SITE_URL,
-    description: site.description,
-    telephone: contact.phone,
-    email: contact.email,
+    description: description || undefined,
+    telephone: contact.phone || undefined,
+    email: contact.email || undefined,
     priceRange: business.priceRange,
     address: {
       "@type": "PostalAddress",
       streetAddress: address.line1,
-      addressLocality: address.city,
-      addressRegion: address.region || undefined,
-      postalCode: address.postalCode || undefined,
-      addressCountry: address.country,
+      addressCountry: address.country || undefined,
     },
-    ...(address.geo && {
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: address.geo.latitude,
-        longitude: address.geo.longitude,
-      },
-    }),
     checkinTime: business.checkinTime,
     checkoutTime: business.checkoutTime,
     amenityFeature: business.amenities.map((name) => ({

@@ -13,7 +13,7 @@ export default function FacilitiesPage() {
   return (
     <main id="main-content">
       <PageSchemas slug="facilities" />
-      <BannerHeader title="Facilities" />
+      <BannerHeader slug="facilities" title="Facilities" />
       <Amenities heading={false} />
       <PageFaq slug="facilities" />
     </main>

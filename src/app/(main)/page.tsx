@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { getSlideshow, getHighlights, getTestimonials, getHomeGallery } from "@/lib/data";
+import { getSlideshow, getHighlights, getTestimonials, getHomeGallery, getSiteInfo } from "@/lib/data";
 
 import HeroSection from "@/components/home/HeroSection";
 import BookingBar from "@/components/ui/BookingBar";
@@ -22,11 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // Section order follows the Django theme's index.html. Sections that fetch their own data are server
 // components; only those that need props (hero, tabs, testimonials, gallery) are fed from here.
 export default async function Home() {
-  const [slideshow, highlights, testimonials, gallery] = await Promise.all([
+  const [slideshow, highlights, testimonials, gallery, { booking }] = await Promise.all([
     getSlideshow(),
     getHighlights(),
     getTestimonials(),
     getHomeGallery(),
+    getSiteInfo(),
   ]);
 
   return (
@@ -34,7 +35,7 @@ export default async function Home() {
       <PageSchemas slug="home" />
       <div className="relative">
         <HeroSection slideshow={slideshow} />
-        <BookingBar />
+        {booking && <BookingBar booking={booking} />}
       </div>
       <HomeAbout />
       <RoomsPreview />

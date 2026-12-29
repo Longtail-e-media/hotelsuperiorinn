@@ -1,7 +1,7 @@
 import { BlogPost } from "@/types/content";
 import BlogCard from "@/components/ui/BlogCard";
 
-// Blog index (no pagination: the CMS returns every post and a hotel blog is short).
+// Blog index: every post gets the same card (no pagination: the CMS returns every post and a hotel blog is short).
 export default function BlogList({ posts }: { posts: BlogPost[] }) {
   return (
     <section className="py-20 lg:py-28">

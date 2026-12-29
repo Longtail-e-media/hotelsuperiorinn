@@ -19,11 +19,12 @@ function NavAnchor({ item, className, onClick }: { item: NavChild; className?: s
 
 // Site header. Desktop: transparent over the hero, frosted white once the page scrolls (with a thin reading-progress
 // line), dropdowns open on hover. Phone: white bar and a slide-down menu, the first tap on "Rooms" opens its submenu.
-export default function NavbarClient({ name, logo, nav }: { name: string; logo: string; nav: NavItem[] }) {
+export default function NavbarClient({ name, logo, nav, booking }: { name: string; logo: string; nav: NavItem[]; booking: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [dropdown, setDropdown] = useState("");
+  const [shut, setShut] = useState(false); // desktop dropdown hidden after a click, until the pointer re-enters
   const progress = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -40,6 +41,8 @@ export default function NavbarClient({ name, logo, nav }: { name: string; logo: 
   const close = () => {
     setOpen(false);
     setDropdown("");
+    setShut(true);
+    (document.activeElement as HTMLElement | null)?.blur(); // otherwise :focus-within keeps the dropdown open
   };
 
   useEffect(() => {
@@ -101,7 +104,7 @@ export default function NavbarClient({ name, logo, nav }: { name: string; logo: 
           <ul className="flex flex-col lg:mx-auto lg:flex-row lg:items-center">
             {nav.map((item) =>
               item.children?.length ? (
-                <li key={item.href} className="group relative">
+                <li key={item.href} className="group relative" onMouseEnter={() => setShut(false)}>
                   <Link
                     href={item.href}
                     aria-expanded={dropdown === item.href}
@@ -125,7 +128,7 @@ export default function NavbarClient({ name, logo, nav }: { name: string; logo: 
                   <ul
                     className={`pl-3 lg:absolute lg:left-1/2 lg:top-full lg:block lg:min-w-[250px] lg:-translate-x-1/2 lg:translate-y-2 lg:rounded-2xl lg:bg-white lg:py-2.5 lg:pl-0 lg:opacity-0 lg:shadow-[0_30px_60px_-20px_rgb(0_0_0/0.35)] lg:invisible lg:transition-all lg:duration-200 lg:group-focus-within:visible lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:visible lg:group-hover:translate-y-0 lg:group-hover:opacity-100 ${
                       dropdown === item.href ? "block" : "hidden"
-                    }`}
+                    } ${shut ? "lg:!invisible lg:!opacity-0" : ""}`}
                   >
                     {item.children.map((child) => (
                       <li key={child.href}>
@@ -147,7 +150,9 @@ export default function NavbarClient({ name, logo, nav }: { name: string; logo: 
           </ul>
 
           <Link
-            href="/#booking"
+            href={booking}
+            target={booking ? "_blank" : undefined}
+            rel={booking ? "noopener noreferrer" : undefined}
             onClick={close}
             className="hs-btn !border-brass !bg-brass !px-6 !py-2.5 !text-[12px] !leading-5 uppercase tracking-[0.16em] whitespace-nowrap hover:!border-charcoal hover:!bg-charcoal max-lg:hidden lg:shrink-0"
           >

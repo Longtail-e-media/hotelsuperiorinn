@@ -6,7 +6,7 @@ import { fetchAPI } from "./api";
 // All SEO data comes from two endpoints:
 //   `siteregulars` — global defaults: site title/name, social images, favicon,
 //                    tracking scripts (GA4, GTM, Clarity, FB Pixel)
-//   `schema`       — per-page entries keyed by slug: meta title/keywords/
+//   `schema` and `package` — per-page entries keyed by slug: meta title/keywords/
 //                    description, OG image, JSON-LD schema_code, faq_schema
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -18,6 +18,8 @@ interface SiteRegulars {
   logo_upload?: string;
   fb_img?: string;
   x_img?: string;
+  /** Default photo, the fallback for banners and share images. */
+  default?: string;
   meta_title?: string;
   site_keywords?: string;
   site_description?: string;
@@ -55,13 +57,28 @@ async function getSiteRegulars(): Promise<SiteRegulars> {
   }
 }
 
-export async function getSchemaEntries(): Promise<CmsSchemaEntry[]> {
+/** One entry of the `package` endpoint (the Rooms / Restaurant / Events sections): the same page-level fields as
+ *  `schema`, with the banner and share image under other names. */
+type CmsPackage = Omit<CmsSchemaEntry, "image" | "fb_upload"> & { banner_img?: { url?: string }[]; fb_img?: string };
+
+const list = async <T>(endpoint: string): Promise<T[]> => {
   try {
-    const data = await fetchAPI<CmsSchemaEntry[]>("schema");
+    const data = await fetchAPI<T[]>(endpoint);
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
+};
+
+/** Per-page entries (meta, share image, banner, JSON-LD, FAQs) from `schema`, plus the `package` sections in the same shape. */
+export async function getSchemaEntries(): Promise<CmsSchemaEntry[]> {
+  const [schema, packages] = await Promise.all([list<CmsSchemaEntry>("schema"), list<CmsPackage>("package")]);
+  const sections = packages.map(({ banner_img, fb_img, ...rest }) => ({
+    ...rest,
+    image: banner_img?.find((b) => b.url)?.url,
+    fb_upload: fb_img,
+  }));
+  return [...schema, ...sections];
 }
 
 /** First non-empty trimmed string — the CMS returns "" for unset fields. */
@@ -89,8 +106,9 @@ export async function getHomeMeta(): Promise<Pick<CmsSchemaEntry, "meta_title" |
 
 /** `siteregulars`: the site-wide share images (Facebook / X), the default for any page without its own. */
 export async function getShareImages(): Promise<{ fb_img?: string; x_img?: string }> {
-  const { fb_img, x_img } = await getSiteRegulars();
-  return { fb_img, x_img };
+  const { fb_img, x_img, default: fallback } = await getSiteRegulars();
+  // The site's `default` photo stands in when no Facebook / X image is set.
+  return { fb_img: firstText(fb_img, fallback), x_img: firstText(x_img, fb_img, fallback) };
 }
 
 /** `metadata → scripts`: its `google_analytics` field holds whichever id the editor pasted (GTM-… or G-…). */
@@ -99,6 +117,17 @@ async function getTrackingScripts(): Promise<{ google_analytics?: string; fb_pix
     return (await fetchAPI<{ scripts?: { google_analytics?: string; fb_pixel?: string } }>("metadata"))?.scripts ?? {};
   } catch {
     return {};
+  }
+}
+
+/** `metadata → scripts.robots`: whether search engines may index / follow the site (both default to yes). */
+export async function getRobots(): Promise<{ index: boolean; follow: boolean }> {
+  const on = (v: unknown) => v !== false && v !== 0 && v !== "0";
+  try {
+    const robots = (await fetchAPI<{ scripts?: { robots?: { index?: unknown; follow?: unknown } } }>("metadata"))?.scripts?.robots;
+    return { index: on(robots?.index), follow: on(robots?.follow) };
+  } catch {
+    return { index: true, follow: true };
   }
 }
 

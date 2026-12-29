@@ -1,7 +1,7 @@
 import { FadeSlider } from "@/components/ui/Carousel";
 import { getBannerImage } from "@/lib/data";
 
-const titleCls = "relative px-5 pt-16 text-center font-heading text-[clamp(34px,5vw,64px)] font-medium uppercase tracking-[0.05em] text-white";
+const titleCls = "relative px-5 lg:pt-16 text-center font-heading leading-[1.12] text-[clamp(34px,5vw,64px)] font-medium uppercase tracking-[0.05em] text-white";
 
 // The photo-slider header of room and facility pages. With no photos of its own it falls back to the first hero photo.
 export default async function DetailHeader({ title, images }: { title: string; images: string[] }) {
