@@ -31,10 +31,16 @@ export default function RoomCard({ room }: { room: Room }) {
               {room.size}
             </span>
           )}
-          {room.capacity > 0 && (
+          {room.bed && (
+            <span>
+              <i className="fa-thin fa-bed-front mr-1.5 text-brass" aria-hidden="true" />
+              {room.bed}
+            </span>
+          )}
+          {room.guests && (
             <span>
               <i className="fa-thin fa-user mr-1.5 text-brass" aria-hidden="true" />
-              {room.capacity} guests
+              {room.guests}
             </span>
           )}
         </p>

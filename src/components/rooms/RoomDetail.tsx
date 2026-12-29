@@ -12,7 +12,8 @@ export default async function RoomDetail({
 }: { section: Section; room: Room; otherRooms: Room[]; whatsapp: string; phone: string; booking: string }) {
   const specs = [
     room.size && { icon: "fa-expand", label: "Size", value: room.size },
-    room.capacity > 0 && { icon: "fa-user", label: "Capacity", value: `${room.capacity} guests` },
+    room.guests && { icon: "fa-user", label: "Capacity", value: room.guests },
+    room.bed && { icon: "fa-bed-front", label: "Beds", value: room.bed },
     ...room.seating.map((s) => ({ icon: "fa-users", label: s.label, value: s.value })),
   ].filter((s): s is { icon: string; label: string; value: string } => !!s);
   const ask = encodeURIComponent(`Hello, I'd like to ${section.booking ? "book" : "know more about"} the ${room.title}.`);

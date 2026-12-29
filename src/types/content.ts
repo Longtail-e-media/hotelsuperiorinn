@@ -69,7 +69,12 @@ export interface Room {
   images: string[];
   price: number;
   size: string;
+  /** Guests as the CMS words it ("2 Guests"). */
+  guests: string;
+  /** Maximum guests as a number (for the schema). */
   capacity: number;
+  /** Bed set-up as the CMS words it ("1 King Bed"); empty when not set. */
+  bed: string;
   summary: string;
   /** Rich-text HTML from the CMS — render with dangerouslySetInnerHTML in a
    *  `.cms-content` wrapper, not as plain paragraphs (it may contain

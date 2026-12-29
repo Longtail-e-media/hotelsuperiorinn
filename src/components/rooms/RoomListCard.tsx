@@ -25,11 +25,16 @@ export default function RoomListCard({ room, booking, base = "/rooms" }: { room:
         </h3>
       </div>
       <div className="flex flex-1 flex-col gap-3.5 p-5">
-        {(room.capacity > 0 || room.size) && (
+        {(room.guests || room.bed || room.size) && (
           <p className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-medium text-charcoal">
-            {room.capacity > 0 && (
+            {room.guests && (
               <span className={fact}>
-                <i className="fa-thin fa-user text-base text-brass" aria-hidden="true" /> {room.capacity} guests
+                <i className="fa-thin fa-user text-base text-brass" aria-hidden="true" /> {room.guests}
+              </span>
+            )}
+            {room.bed && (
+              <span className={fact}>
+                <i className="fa-thin fa-bed-front text-base text-brass" aria-hidden="true" /> {room.bed}
               </span>
             )}
             {room.size && (

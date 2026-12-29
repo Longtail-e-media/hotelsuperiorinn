@@ -22,6 +22,12 @@ const SEATING: [field: string, label: string][] = [
   ["round_table", "Round table"],
 ];
 
+/** CMS text such as "2 Guests" or "1 King Bed" is shown as typed; a bare number gets its unit ("2" -> "2 guests"). */
+const withUnit = (v: unknown, one: string) => {
+  const t = str(v).trim();
+  return /^\d+$/.test(t) ? `${t} ${t === "1" ? one : `${one}s`}` : t;
+};
+
 function mapRoom(raw: Raw): Room {
   const title = str(raw.title).replace(/\s+/g, " ").trim();
   return {
@@ -30,7 +36,9 @@ function mapRoom(raw: Raw): Room {
     images: imageList(raw),
     price: num(raw.price),
     size: str(raw.room_Size ?? raw.size).trim(),
-    capacity: num(raw.occupancy),
+    guests: withUnit(raw.occupancy, "guest"),
+    capacity: parseInt(str(raw.occupancy), 10) || 0, // the number alone, for the schema
+    bed: withUnit(raw.bed, "bed"),
     summary: excerpt(str(raw.description)),
     description: str(raw.description),
     amenities: flattenAmenities(raw.amenities),
