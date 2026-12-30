@@ -110,7 +110,7 @@ export default async function Footer() {
           <div className="lg:col-span-3">
             {ota.length > 0 && (
               <>
-                <h3 className={heading}>Book on</h3>
+                <h3 className={heading}>Book us on</h3>
                 <ul className="mb-8 flex flex-wrap gap-3">
                   {ota.map((o) => (
                     <li key={o.url} title={o.title}>

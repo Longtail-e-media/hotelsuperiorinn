@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+// import type { NextConfig } from "next";
 
 // Baseline security headers applied to every route.
 const securityHeaders = [
@@ -16,7 +16,7 @@ const securityHeaders = [
   },
 ];
 
-const nextConfig: NextConfig = {
+const nextConfig = {
   poweredByHeader: false,
   images: {
     unoptimized: true,

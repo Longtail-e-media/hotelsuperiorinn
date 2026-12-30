@@ -47,3 +47,4 @@ next-env.d.ts
 
 # database dumps exported from cPanel (contain password hashes, sessions, guest enquiries)
 /backend_database/
+*.zip
